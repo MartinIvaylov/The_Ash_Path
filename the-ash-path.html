@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灰の道 — The Ash Path | Game Narrative Concept Pitch v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Zen+Antique&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1611;
+    --parchment: #f4efe6;
+    --aged: #e8e0d0;
+    --rust: #8b4513;
+    --blood: #6b1c1c;
+    --steel: #5c5c5c;
+    --mist: #c9c2b5;
+    --gold: #b8963e;
+    --faded-gold: #d4c49a;
+    --charcoal: #2d2a26;
+    --shadow: rgba(26, 22, 17, 0.12);
+    --ember: #a0522d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--faded-gold); color: var(--ink); }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(184, 150, 62, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(139, 69, 19, 0.04) 0%, transparent 50%),
+      var(--parchment);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .kanji-watermark {
+    font-family: 'Zen Antique', serif;
+    font-size: clamp(10rem, 25vw, 20rem);
+    color: rgba(184, 150, 62, 0.05);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-label {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s ease forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.6s ease forwards;
+  }
+
+  .hero-title em { font-style: italic; font-weight: 300; color: var(--rust); }
+
+  .hero-subtitle {
+    font-family: 'Zen Antique', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+    color: var(--steel);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.9s ease forwards;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--steel);
+    max-width: 42ch;
+    opacity: 0;
+    animation: fadeUp 1.2s 1.2s ease forwards;
+  }
+
+  .divider-brush {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: fadeUp 1s 1.5s ease forwards;
+  }
+
+  .hero-meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-top: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.7s ease forwards;
+  }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 0 2rem; }
+
+  section {
+    padding: 5rem 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  section.visible { opacity: 1; transform: translateY(0); }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  h2 .jp {
+    font-family: 'Zen Antique', serif;
+    font-size: 0.6em;
+    color: var(--rust);
+    display: block;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.15em;
+  }
+
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 1.35rem;
+    color: var(--charcoal);
+    margin-top: 2.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  h4 {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.5rem;
+  }
+
+  p { margin-bottom: 1.2rem; font-size: 0.98rem; color: var(--charcoal); }
+
+  .lead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: 2rem;
+  }
+
+  .section-rule { width: 50px; height: 1px; background: var(--gold); margin: 0.8rem 0 2.5rem; }
+
+  blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 1.15rem;
+    color: var(--steel);
+    border-left: 2px solid var(--faded-gold);
+    padding: 0.8rem 0 0.8rem 1.5rem;
+    margin: 2rem 0;
+    line-height: 1.7;
+  }
+
+  blockquote cite {
+    display: block;
+    font-family: 'Karla', sans-serif;
+    font-style: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-top: 0.6rem;
+  }
+
+  .character-grid { display: grid; gap: 1.5rem; margin-top: 2rem; }
+
+  .char-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(232, 224, 208, 0.3));
+    border: 1px solid rgba(184, 150, 62, 0.15);
+    border-radius: 2px;
+    padding: 1.8rem 2rem;
+    position: relative;
+    transition: border-color 0.4s ease;
+  }
+
+  .char-card:hover { border-color: rgba(184, 150, 62, 0.4); }
+
+  .char-card::before {
+    content: attr(data-kanji);
+    font-family: 'Zen Antique', serif;
+    font-size: 4rem;
+    color: rgba(184, 150, 62, 0.06);
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    pointer-events: none;
+  }
+
+  .char-name { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 1.3rem; color: var(--ink); margin-bottom: 0.15rem; }
+  .char-role { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rust); margin-bottom: 0.8rem; }
+  .char-card p { font-size: 0.92rem; margin-bottom: 0.6rem; }
+  .char-card p:last-child { margin-bottom: 0; }
+
+  .char-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--steel);
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(184, 150, 62, 0.12);
+  }
+
+  .setting-block { margin-top: 2rem; padding: 1.5rem 0; border-bottom: 1px solid rgba(184, 150, 62, 0.1); }
+  .setting-block:last-child { border-bottom: none; }
+  .setting-name { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 1.2rem; color: var(--ink); }
+  .setting-jp { font-family: 'Zen Antique', serif; font-size: 0.85rem; color: var(--rust); margin-left: 0.5rem; }
+
+  .beat { position: relative; padding-left: 2.5rem; margin-bottom: 2.5rem; }
+
+  .beat::before {
+    content: attr(data-act);
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+  }
+
+  .beat-title { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 1.15rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .beat p { font-size: 0.92rem; }
+
+  .choice-box {
+    background: rgba(107, 28, 28, 0.04);
+    border-left: 2px solid var(--blood);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+
+  .choice-box strong {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blood);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .combat-box {
+    background: linear-gradient(135deg, rgba(26, 22, 17, 0.04), rgba(107, 28, 28, 0.05));
+    border-left: 2px solid var(--ember);
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    font-size: 0.88rem;
+    position: relative;
+  }
+
+  .combat-box::after {
+    content: '⚔';
+    position: absolute;
+    top: 0.8rem;
+    right: 1rem;
+    font-size: 1rem;
+    opacity: 0.12;
+  }
+
+  .combat-box strong {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .combat-box .combat-detail {
+    font-size: 0.82rem;
+    color: var(--steel);
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(160, 82, 45, 0.1);
+  }
+
+  /* Stance cards */
+  .stance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .stance-card {
+    text-align: center;
+    padding: 1.3rem 1rem;
+    border: 1px solid rgba(184, 150, 62, 0.12);
+    border-radius: 2px;
+    background: rgba(255,255,255,0.3);
+  }
+
+  .stance-kanji {
+    font-family: 'Zen Antique', serif;
+    font-size: 2rem;
+    color: var(--rust);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stance-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .stance-card p { font-size: 0.8rem; text-align: center; margin-bottom: 0; }
+
+  /* Discipline system */
+  .discipline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .discipline-card {
+    padding: 1.4rem 1.5rem;
+    border: 1px solid rgba(184, 150, 62, 0.12);
+    border-radius: 2px;
+    background: rgba(255,255,255,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .discipline-card::before {
+    content: attr(data-kanji);
+    font-family: 'Zen Antique', serif;
+    font-size: 3.5rem;
+    color: rgba(184, 150, 62, 0.05);
+    position: absolute;
+    bottom: -0.3rem;
+    right: 0.5rem;
+    pointer-events: none;
+  }
+
+  .discipline-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 0.1rem;
+  }
+
+  .discipline-jp {
+    font-family: 'Zen Antique', serif;
+    font-size: 0.75rem;
+    color: var(--rust);
+    margin-bottom: 0.6rem;
+  }
+
+  .discipline-card p { font-size: 0.85rem; margin-bottom: 0.4rem; }
+  .discipline-card p:last-child { margin-bottom: 0; }
+
+  .tier-label {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 0.6rem;
+    display: block;
+  }
+
+  /* Encounter table */
+  .encounter-table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .encounter-table th {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--faded-gold);
+  }
+
+  .encounter-table td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid rgba(184, 150, 62, 0.08);
+    vertical-align: top;
+    color: var(--charcoal);
+  }
+
+  .encounter-table tr:last-child td { border-bottom: none; }
+
+  .difficulty-pip {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faded-gold);
+    margin-right: 3px;
+  }
+
+  .difficulty-pip.filled { background: var(--rust); }
+
+  .branch-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+
+  .branch {
+    padding: 1.5rem;
+    border: 1px solid rgba(184, 150, 62, 0.15);
+    border-radius: 2px;
+    background: rgba(255,255,255,0.3);
+  }
+
+  .branch-label {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.5rem;
+  }
+
+  .branch h3 { margin-top: 0; font-size: 1.1rem; }
+  .branch p { font-size: 0.88rem; }
+
+  .footer {
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    border-top: 1px solid rgba(184, 150, 62, 0.12);
+    margin-top: 2rem;
+  }
+
+  .footer-kanji { font-family: 'Zen Antique', serif; font-size: 2rem; color: var(--faded-gold); margin-bottom: 1rem; }
+  .footer p { font-size: 0.78rem; color: var(--mist); letter-spacing: 0.1em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 0 1.5rem; }
+    section { padding: 3.5rem 0; }
+    .branch-container { grid-template-columns: 1fr; }
+    .discipline-grid { grid-template-columns: 1fr; }
+    .stance-grid { grid-template-columns: 1fr; }
+    .char-card { padding: 1.4rem 1.5rem; }
+    .encounter-table { font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <div class="kanji-watermark">灰の道</div>
+  <div class="hero-label">Game Narrative Concept Pitch — v2</div>
+  <h1 class="hero-title"><em>The Ash Path</em></h1>
+  <div class="hero-subtitle">灰の道 — Hai no Michi</div>
+  <div class="divider-brush"></div>
+  <p class="hero-tagline">"A man without a lord is like a sword without a sheath — exposed to rust, and to the truth."</p>
+  <div class="hero-meta">Narrative Action Adventure · Feudal Japan · Single Player</div>
+</header>
+
+<!-- ══════════ CREATIVE VISION ══════════ -->
+<section>
+  <div class="container">
+    <h4>Creative Vision</h4>
+    <h2><span class="jp">概要</span>Overview</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead"><strong>The Ash Path</strong> is a narrative action adventure set in late Sengoku-era Japan — a world unraveling at the seams, where loyalty has become a currency and honor is a story the powerful tell to keep the weak in line. There are no demons here, no spirits in the mist. Only men and women caught between what they were taught to believe and what the world demands they become.</p>
+
+    <p>The player inhabits Ishikawa Ren, a ronin returning to his homeland after three years of exile. His lord — a just man, by all accounts — was accused of treason and executed. Ren, who served as his most trusted retainer, was stripped of his rank and branded a traitor. The official story is clean. The truth is not.</p>
+
+    <p>The game weaves narrative investigation and moral decision-making together with a grounded, high-stakes combat system rooted in historical swordsmanship. Violence is not abundant — but when it arrives, it is sudden, dangerous, and irreversible. Every drawn blade is a narrative event. Every fight carries consequence: for the body, the reputation, and the soul. Between these eruptions of violence, the player navigates conversation, observation, and the slow accumulation of trust or suspicion.</p>
+
+    <blockquote>
+      This is not a power fantasy. It is a game about what it costs to draw the sword — and what it costs not to.
+      <cite>Design Philosophy</cite>
+    </blockquote>
+
+    <h3>Tone &amp; Aesthetic</h3>
+    <p>Visually, the game draws from the compositional stillness of Yasujirō Ozu and the weathered textures of Akira Kurosawa's later works, translated into muted, earthen color. Long silences. Fog rolling through a valley. The creak of wood in an empty hall. Then — when combat comes — the camera tightens, the sound design shifts to breath and steel, and every movement carries the weight of mortality. The contrast between quiet exploration and lethal confrontation is the game's rhythmic signature.</p>
+
+    <h3>Core Pillars</h3>
+    <p>Three systems interlock to form the experience. <em>Investigation</em> drives the story forward through dialogue, document examination, and environmental observation. <em>Combat</em> punctuates the narrative with tense, skill-based encounters where approach and restraint matter as much as technique. <em>Scaling</em> tracks Ren's growth not through experience points but through Bushido disciplines — virtues that deepen or atrophy based on actions, reshaping both combat capabilities and the story's trajectory. A reputation system runs beneath everything, tracking how the world perceives Ren: as a ghost, a threat, a savior, or a killer.</p>
+  </div>
+</section>
+
+<!-- ══════════ COMBAT SYSTEM ══════════ -->
+<section>
+  <div class="container">
+    <h4>Combat Design</h4>
+    <h2><span class="jp">戦闘</span>The Way of the Blade</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Combat is built on a single principle: <strong>every sword drawn is a decision, and every cut leaves a mark on the story.</strong> Fights are infrequent, tense, and grounded in historical kenjutsu. There are no health bars that deplete across dozens of hits. A clean strike can end a fight — or end Ren.</p>
+
+    <h3>The Stance System</h3>
+    <p>Ren's combat revolves around three stances — each reflecting a philosophical approach to conflict that mirrors the game's moral architecture. Stances are chosen before engagement, locking the player into a mindset and tactical set. Switching mid-fight is possible but costly, requiring a moment of vulnerable stillness that skilled opponents will punish.</p>
+
+    <div class="stance-grid">
+      <div class="stance-card">
+        <div class="stance-kanji">正</div>
+        <div class="stance-name">Sei — Righteous</div>
+        <p>Upright, classical form. Strong parries, precise counters. Favors patience and punishing mistakes. The stance of a man who still believes in rules.</p>
+      </div>
+      <div class="stance-card">
+        <div class="stance-kanji">流</div>
+        <div class="stance-name">Ryū — Flowing</div>
+        <p>Evasive, adaptive. Prioritizes redirection, disarming, and non-lethal resolution. The stance of a man seeking to survive without killing.</p>
+      </div>
+      <div class="stance-card">
+        <div class="stance-kanji">断</div>
+        <div class="stance-name">Dan — Severing</div>
+        <p>Aggressive, committed. Fast strikes, overwhelming pressure, high lethality. The stance of a man who has decided restraint is over.</p>
+      </div>
+    </div>
+
+    <h3>Tension &amp; Composure</h3>
+    <p>Instead of traditional health, combat uses two interlocking meters. <em>Composure</em> represents Ren's physical and mental control — his ability to maintain form, read opponents, and execute clean technique. Taking hits, making mistakes, or being surprised degrades Composure. When it breaks, Ren is vulnerable to a finishing blow. <em>Tension</em> is environmental pressure: how many opponents remain, whether civilians are present, whether the fight is public, how much noise has been made. High Tension attracts reinforcements, locks escape routes, and forces escalation.</p>
+
+    <p>A patient fighter maintains Composure but allows Tension to rise. An aggressive fighter drops Tension fast but risks losing Composure. The system rewards reading the situation — not just the opponent.</p>
+
+    <h3>Lethality &amp; Consequence</h3>
+    <p>Every encounter offers a spectrum of outcomes. Killing is always the fastest resolution — and always carries weight. Every death is named. Every body remains in the world. Kill a guard and his family will grieve. Kill too many and the village sees a butcher, not a liberator. Non-lethal options — disarming, incapacitating, intimidating — are mechanically harder but narratively rewarded. Some fights can be avoided entirely through dialogue, reputation, or environmental manipulation. The game tracks Ren's <em>Blood Toll</em> — a hidden counter of lives taken that influences endings, dialogue, and how characters respond in the final act.</p>
+
+    <blockquote>
+      "The question is never whether you can kill him. The question is who you become after you do."
+      <cite>Combat Design Thesis</cite>
+    </blockquote>
+
+    <h3>Duel System</h3>
+    <p>Boss encounters take the form of one-on-one duels — cinematic sequences that blend real-time combat with dramatic beats. Duels are preceded by dialogue: combatants speak, circle, read each other. The player's stance choice and opening move are influenced by conversation. A duel with Masashi plays differently depending on whether Ren has shown mercy or defiance. Opponent patterns, aggression, and willingness to continue change based on narrative context. Some duels can end in mutual withdrawal. Some can only end in death. The player does not always choose which.</p>
+  </div>
+</section>
+
+<!-- ══════════ SCALING / PROGRESSION ══════════ -->
+<section>
+  <div class="container">
+    <h4>Progression &amp; Scaling</h4>
+    <h2><span class="jp">修行</span>The Seven Disciplines</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Ren does not level up. He does not earn experience points. Instead, the game tracks growth across <strong>seven disciplines</strong> derived from the Bushido code — virtues that deepen or atrophy based on actions, choices, and combat approach. These function simultaneously as character progression, combat modifier, and narrative shaping tool.</p>
+
+    <p>Each discipline has three tiers — <em>Fading</em>, <em>Steady</em>, and <em>Tempered</em> — reflecting how strongly Ren embodies that virtue. Disciplines shift dynamically: showing mercy in combat strengthens Jin (Benevolence) but may weaken Yū (Courage) if the opponent posed genuine threat. Telling a hard truth strengthens Makoto (Sincerity) but may weaken Rei (Respect) if the truth humiliates someone publicly. Growth always involves trade-offs — just as Bushido demands.</p>
+
+    <div class="discipline-grid">
+      <div class="discipline-card" data-kanji="義">
+        <div class="discipline-name">Gi — Righteousness</div>
+        <div class="discipline-jp">義</div>
+        <p>Governs moral clarity. Strengthened by exposing corruption, keeping promises, refusing compromise. Unlocks precise counter techniques and authoritative dialogue. At Tempered: Ren can challenge Masashi to a formal duel under samurai law.</p>
+        <span class="tier-label">Combat: Precision +, Counter window +, Authority dialogue</span>
+      </div>
+      <div class="discipline-card" data-kanji="勇">
+        <div class="discipline-name">Yū — Courage</div>
+        <div class="discipline-jp">勇</div>
+        <p>Governs willingness to face danger. Strengthened by confronting threats directly, protecting others, entering hostile territory solo. Unlocks aggressive options and Composure-breaking intimidation. At Tempered: Ren faces multiple opponents without Tension penalties.</p>
+        <span class="tier-label">Combat: Tension resistance +, Intimidation +, Multi-opponent stability</span>
+      </div>
+      <div class="discipline-card" data-kanji="仁">
+        <div class="discipline-name">Jin — Benevolence</div>
+        <div class="discipline-jp">仁</div>
+        <p>Governs compassion. Strengthened by non-lethal resolution, aiding villagers, forgiving betrayal. Unlocks advanced disarming and surrender dialogue. At Tempered: opponents may refuse to fight Ren based on reputation alone.</p>
+        <span class="tier-label">Combat: Non-lethal efficiency +, Civilian trust +, Passive conflict avoidance</span>
+      </div>
+      <div class="discipline-card" data-kanji="礼">
+        <div class="discipline-name">Rei — Respect</div>
+        <div class="discipline-jp">礼</div>
+        <p>Governs social awareness. Strengthened by observing protocol, honoring the dead, showing restraint. Unlocks restricted social access, formal negotiation, and pre-duel advantages. At Tempered: Ren can enter Mitsuhara Castle through the front gate.</p>
+        <span class="tier-label">Combat: Social access +, Duel dialogue advantage +, NPC disposition</span>
+      </div>
+      <div class="discipline-card" data-kanji="誠">
+        <div class="discipline-name">Makoto — Sincerity</div>
+        <div class="discipline-jp">誠</div>
+        <p>Governs honesty. Strengthened by telling difficult truths and exposing lies at personal cost. Unlocks piercing dialogue that reveals hidden information and destabilizes opponents before duels. At Tempered: Sumi trusts Ren with the most damaging evidence.</p>
+        <span class="tier-label">Combat: Interrogation depth +, Pre-duel Composure damage, Investigation speed</span>
+      </div>
+      <div class="discipline-card" data-kanji="名">
+        <div class="discipline-name">Meiyo — Honor</div>
+        <div class="discipline-jp">名</div>
+        <p>Governs self-worth and reputation. Strengthened by fighting fairly, refusing ambush, accepting consequences. Unlocks formal challenges, single combat demands, and inspiring wavering allies. At Tempered: Kenji fights alongside Ren regardless of personal conflict.</p>
+        <span class="tier-label">Combat: Ally morale +, Formal challenge access, Enemy hesitation</span>
+      </div>
+      <div class="discipline-card" data-kanji="忠">
+        <div class="discipline-name">Chūgi — Loyalty</div>
+        <div class="discipline-jp">忠</div>
+        <p>Governs commitment. Strengthened by protecting allies in combat, keeping promises, returning to help. Unlocks companion abilities (Kenji fighting alongside Ren), defensive protection techniques, and deepest relationship arcs. At Tempered: Hana reveals Mitsuhara's final secret willingly.</p>
+        <span class="tier-label">Combat: Companion sync +, Defensive techniques +, Relationship depth</span>
+      </div>
+    </div>
+
+    <h3>Scaling in Practice</h3>
+    <p>A player who favors non-lethal combat and truthful dialogue will find Ren growing into a different warrior than one who fights aggressively and manipulates allies — and both encounter different story content, combat challenges, and endings. Enemy scaling responds to Ren's profile: opponents who learn of his benevolence test it with hostage situations; those who fear his courage ambush rather than face him; those who respect his honor offer single combat. The world adapts to the man Ren is becoming.</p>
+
+    <p>No discipline configuration is "optimal." A Ren with Tempered Courage but Fading Jin is powerful but lonely. A Ren with Tempered Benevolence but Fading Yū is beloved but vulnerable. The system ensures the player's Ren is coherent, consequential, and human.</p>
+  </div>
+</section>
+
+<!-- ══════════ PROTAGONIST ══════════ -->
+<section>
+  <div class="container">
+    <h4>Protagonist</h4>
+    <h2><span class="jp">主人公</span>Ishikawa Ren — The Ronin</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Thirty-four. Weathered hands. A top-knot he still wears out of habit, though he no longer has the right. He carries his lord's sword — not his own — wrapped in cloth, because he cannot bring himself to abandon it and cannot bring himself to use it.</p>
+
+    <p>Ren was once the ideal retainer: disciplined, loyal, skilled with a blade in ways that earned quiet respect from every swordsman in the province. When Lord Mitsuhara was arrested on fabricated charges and executed without trial, Ren did what Bushido demanded — he accepted the ruling. He laid down his sword. He walked away. It was the correct thing to do and it destroyed him, because the ruling was a lie and he knew it, and his obedience made him complicit.</p>
+
+    <p>Three years of wandering have not dulled his skill — a body trained for twenty years does not forget — but they have changed his relationship to violence. He draws reluctantly. He fights with a precision born of exhaustion rather than eagerness. The player shapes whether these years have made him more dangerous or more merciful, and the combat system reflects this: a Ren who avoids killing moves differently, fights differently, and is perceived differently than one who has decided the world's corruption warrants a sharper response.</p>
+
+    <blockquote>
+      "I obeyed every law. I followed every protocol. And a good man died because of it. So tell me — was I honorable, or was I a coward?"
+      <cite>Ishikawa Ren</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ══════════ SUPPORTING CAST ══════════ -->
+<section>
+  <div class="container">
+    <h4>Supporting Cast</h4>
+    <h2><span class="jp">登場人物</span>Principal Characters</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Each character embodies a different response to the collapse of the old moral order — and each interacts with combat and scaling in distinct ways, serving as allies, obstacles, or mirrors.</p>
+
+    <div class="character-grid">
+
+      <div class="char-card" data-kanji="疑">
+        <div class="char-name">Togashi Kenji</div>
+        <div class="char-role">The Disillusioned Comrade · Potential Combat Ally</div>
+        <p>Once Ren's closest friend and fellow retainer. When the lord fell, Kenji bent the knee to the new regime. He now serves Lord Nasu as a mid-ranking officer. He still trains daily — not from duty, but from the muscle memory of a life he cannot release.</p>
+        <p>If the player builds sufficient Loyalty and Honor, Kenji becomes a combat companion in Act III — fighting alongside Ren with a synchronized two-man style reflecting their shared training. If their relationship fractures, Kenji becomes an obstacle Ren must face in a duel driven by guilt, not malice.</p>
+        <div class="char-quote">"You left and called it honor. I stayed and called it duty. We're both lying."</div>
+      </div>
+
+      <div class="char-card" data-kanji="筆">
+        <div class="char-name">Ogawa Sumi</div>
+        <div class="char-role">The Idealistic Scribe · Non-Combatant Under Protection</div>
+        <p>Twenty-three. The daughter of a village record-keeper who died under suspicious circumstances. Sumi has assembled documents tracing the conspiracy against Lord Mitsuhara. She is meticulous, principled, and dangerously naive about what powerful men do to people who threaten them.</p>
+        <p>Sumi cannot fight. Several combat encounters require Ren to protect her — creating scenarios where lethality must be balanced against her safety. High Jin and Chūgi unlock defensive techniques for protection scenarios. Her trust scales with Makoto, rewarding consistent honesty.</p>
+        <div class="char-quote">"A lie repeated a thousand times is still a lie. Someone has to say so. If not me, then who?"</div>
+      </div>
+
+      <div class="char-card" data-kanji="商">
+        <div class="char-name">Harada Jinbei</div>
+        <div class="char-role">The Pragmatic Merchant · Resource &amp; Intelligence Broker</div>
+        <p>A rice trader in his fifties who has prospered under every regime because he knows power follows resources, not swords. Jinbei supplies both occupying forces and villagers, maintaining neutrality through usefulness.</p>
+        <p>Jinbei provides combat-adjacent scaling: repaired blades, light armor disguised as merchant clothing, smoke bombs, safe houses for recovery, and intelligence on enemy patrols. His help always serves his interests. Players who invest in Jinbei's relationship can bypass several encounters through ambush avoidance, bribery, and misdirection.</p>
+        <div class="char-quote">"Honor is a luxury, friend. Rice is a necessity. Guess which one keeps you alive in winter."</div>
+      </div>
+
+      <div class="char-card" data-kanji="刃">
+        <div class="char-name">Kuroda Masashi</div>
+        <div class="char-role">The Rival Samurai · Primary Antagonist &amp; Final Duel</div>
+        <p>Lord Nasu's chief retainer — the man who arrested Mitsuhara. Masashi is everything Ren was supposed to be: utterly devoted, unquestioning, and a swordsman of terrifying caliber. He is not cruel by nature. He is cruel by function.</p>
+        <p>Masashi is the game's combat ceiling. He scales dynamically: if Ren has Tempered Courage, Masashi fights with calculated patience; if Ren favors non-lethal techniques, Masashi punishes the openings restraint creates. Their final duel is the mechanical and narrative climax — a fight whose choreography, difficulty, dialogue, and outcomes are shaped by every prior choice.</p>
+        <div class="char-quote">"You think your doubt makes you noble? Doubt is just disobedience wearing a philosopher's robe."</div>
+      </div>
+
+      <div class="char-card" data-kanji="影">
+        <div class="char-name">Aoki Hana</div>
+        <div class="char-role">The Widow · Catalyst &amp; Moral Anchor</div>
+        <p>Lord Mitsuhara's widow, under house arrest in his crumbling estate. She was once to marry Ren. She does not want rescue or vengeance. She wants Ren to understand what his obedience cost.</p>
+        <p>Hana shapes combat profoundly without participating. Her Act II revelations can shift discipline alignments. If Chūgi is sufficient, she reveals Mitsuhara's final secret, unlocking a confrontation path with Masashi that allows resolution without death. If Chūgi is low, the final duel becomes a fight without understanding — technically winnable but emotionally hollow.</p>
+        <div class="char-quote">"You honored the code. My husband is dead. Do you see the contradiction, or must I draw it for you?"</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SETTINGS ══════════ -->
+<section>
+  <div class="container">
+    <h4>Key Settings</h4>
+    <h2><span class="jp">舞台</span>The World</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Three locations form the narrative geography, each corresponding to an act, a difficulty tier, and a different dimension of the central question.</p>
+
+    <div class="setting-block">
+      <div class="setting-name">The Village of Shizumori <span class="setting-jp">静森</span></div>
+      <p>A farming settlement under Nasu's occupation. The game's primary hub. Combat here is sporadic and low-intensity: patrol soldiers, a confrontation with enforcers, a desperate defense. These early encounters serve as combat tutorial — teaching stance, Composure, and the consequences of lethality in a community that is watching. Every fight is public. Every death is remembered. The village is where the player establishes Ren's combat identity and where that identity's consequences are most immediately visible.</p>
+    </div>
+
+    <div class="setting-block">
+      <div class="setting-name">Mitsuhara Castle <span class="setting-jp">光原城</span></div>
+      <p>The ruined seat of Ren's former lord, half-occupied by Nasu's garrison. Combat escalates sharply: trained soldiers, narrow corridors eliminating evasion, multi-opponent encounters where Tension management is critical. The castle introduces stealth-adjacent choices — confrontation versus avoidance, fighting through or navigating the social architecture. Encounters scale based on approach: Jinbei's routes mean fewer but deadlier enemies; Rei's social passage avoids them entirely.</p>
+    </div>
+
+    <div class="setting-block">
+      <div class="setting-name">The Kumoridani Pass <span class="setting-jp">曇り谷</span></div>
+      <p>A remote mountain path. Combat is stripped to essentials: one-on-one duels in harsh conditions where weather affects visibility and footing. No reinforcements for either side. The pass hosts the game's most demanding encounters, tuned to the player's discipline profile. If Masashi waits here, the duel is the most complex encounter in the game — a fight demanding mastery of every system the game has taught.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ENCOUNTER PROGRESSION ══════════ -->
+<section>
+  <div class="container">
+    <h4>Encounter Progression</h4>
+    <h2><span class="jp">試練</span>Combat Encounters &amp; Scaling</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Every fight is a handcrafted narrative event — not a procedural spawn. Each exists for a reason, scales to the player's discipline profile, and offers multiple resolution paths.</p>
+
+    <table class="encounter-table">
+      <thead>
+        <tr>
+          <th>Act</th>
+          <th>Encounter</th>
+          <th>Difficulty</th>
+          <th>Non-Lethal Path</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="3" style="font-weight:500; color: var(--rust);">I</td>
+          <td><strong>The Bridge Patrol</strong> — Two soldiers shaking down a farmer. Ren's first combat. Teaches stance basics and the weight of public violence.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span></td>
+          <td>Intimidation (Yū), disarm both (Ryū), or Kenji intervenes if present.</td>
+        </tr>
+        <tr>
+          <td><strong>The Sake House Brawl</strong> — Off-duty soldiers recognize Ren. Confined space, civilians present. Teaches Tension and collateral awareness.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span></td>
+          <td>De-escalation (Rei + Jin), Jinbei distraction, or Ren surrenders (costs Composure, gains intel).</td>
+        </tr>
+        <tr>
+          <td><strong>The Night Raid</strong> — Soldiers attack Sumi's archive. First protection encounter. Defend a position and a person.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span></td>
+          <td>Barricade and escape (Jinbei prep), or hold and disarm all (advanced Ryū).</td>
+        </tr>
+        <tr>
+          <td rowspan="3" style="font-weight:500; color: var(--rust);">II</td>
+          <td><strong>The Castle Corridor</strong> — Ambush in the archive wing. Three trained guards, tight quarters. Tests Sei precision under pressure.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span><span class="difficulty-pip"></span></td>
+          <td>Avoidable via Jinbei's route or Rei social passage. Surrender costs evidence access.</td>
+        </tr>
+        <tr>
+          <td><strong>Kenji's Stand</strong> — Kenji confronts Ren at the castle gate. A duel between brothers. Emotionally devastating regardless of outcome.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span></td>
+          <td>If Meiyo + Chūgi sufficient: resolved through dialogue, blades drawn but never swung. Otherwise full combat with non-lethal option.</td>
+        </tr>
+        <tr>
+          <td><strong>The Courtyard Siege</strong> — Running fight through the grounds. Multi-stage, Tension-driven. The act's peak.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span></td>
+          <td>Jinbei's smoke bombs reduce Tension. Kenji as ally halves enemies. Full non-lethal extremely difficult — rewards Tempered Jin.</td>
+        </tr>
+        <tr>
+          <td rowspan="3" style="font-weight:500; color: var(--rust);">III</td>
+          <td><strong>The Mountain Ambush</strong> — Hunters track Ren on the pass. Harsh conditions, reduced visibility, uneven terrain.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip"></span></td>
+          <td>Environmental escape (rockslide), or reputation surrender (if Blood Toll zero, some hunters refuse).</td>
+        </tr>
+        <tr>
+          <td><strong>The Final Duel — Masashi</strong> — Climactic encounter. One-on-one against the province's best swordsman. Composure-only, no Tension.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span></td>
+          <td>Avoidable only with Tempered Gi + Hana's secret. Non-lethal requires near-perfect Composure and Tempered Jin.</td>
+        </tr>
+        <tr>
+          <td><strong>The Phantom</strong> — If Blood Toll is high: Ren fights his own ghost. A mechanical reflection of every lethal technique the player used, turned against him.</td>
+          <td><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span><span class="difficulty-pip filled"></span></td>
+          <td>Only triggered by high Blood Toll. Cannot be avoided. Survived only through Ryū — the stance of a man trying to stop fighting.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Adaptive Enemy Scaling</h3>
+    <p>Enemies do not level up artificially. The game uses <em>narrative scaling</em>: as Ren's reputation spreads, the quality and preparation of opponents changes. Act I features undisciplined soldiers who underestimate a ronin. Act II deploys trained swordsmen briefed on his capabilities. Act III sends hunters who have studied Ren's techniques and carry equipment designed to counter his preferred stance. If Ren favors Sei, they bring weapons that punish static defense. If he favors Dan, they fight in pairs. The world learns. The player must adapt.</p>
+
+    <p>Environmental scaling reinforces this: Act I fights occur in open spaces with escape routes and witnesses. Act II fights happen in enclosed spaces where Tension rises fast. Act III fights occur in isolation with no help, no audience, and no second chances. The geography teaches the player to grow — or punishes stagnation.</p>
+  </div>
+</section>
+
+<!-- ══════════ STORY BEATS ══════════ -->
+<section>
+  <div class="container">
+    <h4>Narrative Structure</h4>
+    <h2><span class="jp">物語</span>The Protagonist's Journey</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Three acts. Three locations. Three difficulty tiers. Combat and narrative are inseparable — every fight is a story beat, and every story beat reshapes the fights that follow.</p>
+
+    <!-- ACT I -->
+    <div class="beat" data-act="Act I">
+      <div class="beat-title">Return to Shizumori — "The Weight of Arriving"</div>
+      <p>Ren enters the village at dusk. He is recognized immediately — not by his face but by his gait. A samurai's walk. The village responds with fear, hope, and resentment.</p>
+      <p>The act builds around reacquaintance: meeting Kenji, encountering Jinbei, and learning from Sumi about the documents she has gathered. Conversations establish discipline baselines. Violence arrives in the second half, escalating from a tense standoff at the bridge to the desperate defense of Sumi's archive. Each encounter tests character: how does Ren fight when the village is watching? How many bodies will he leave in a community that must live with the consequences?</p>
+
+      <div class="combat-box">
+        <strong>Combat Highlight — The Night Raid</strong>
+        Soldiers arrive to burn Sumi's archive. Ren fights in darkness, between shelves of irreplaceable documents, with Sumi hiding behind a barricade. The fastest resolution (Dan, lethal) risks destroying evidence and killing men with village families. The slowest (Ryū, disarming) risks Sumi's capture. Composure degrades in darkness. Every choice costs.
+        <div class="combat-detail">Scales with: Jin (non-lethal options), Yū (Composure stability), Chūgi (Sumi's trust — affects whether she stays hidden or panics).</div>
+      </div>
+
+      <div class="choice-box">
+        <strong>Defining Choice — Kenji's Confession</strong>
+        Kenji admits he was present at Mitsuhara's arrest and did nothing. Forgiveness (strengthens Jin, weakens Gi), withholding (strengthens Makoto, weakens Rei), or deflection (no shift, but Kenji becomes unpredictable in Act II). Determines whether Kenji stands beside Ren or across from him at the castle gate.
+      </div>
+    </div>
+
+    <!-- ACT II -->
+    <div class="beat" data-act="Act II">
+      <div class="beat-title">The Castle's Shadow — "What Was Buried"</div>
+      <p>Ren approaches Mitsuhara Castle. The act shifts to focused, tension-driven structure: guards who were once his peers, servants who remember him, and Masashi — who knows Ren has returned.</p>
+      <p>The emotional centerpiece is Ren's reunion with Hana. She reveals Mitsuhara was killed not just by ambition but by complicity within his own household. This recontextualizes every relationship and potentially shifts discipline alignments.</p>
+      <p>Combat is the game's most complex: enclosed spaces where Tension escalates rapidly, multi-opponent encounters, and the duel with Kenji — mechanically demanding and emotionally devastating.</p>
+
+      <div class="combat-box">
+        <strong>Combat Highlight — Kenji's Stand</strong>
+        Kenji blocks Ren's path at the castle gate. Rain. Torchlight. The duel begins with the game's longest pre-combat conversation, drawing from every Act I choice. If Meiyo and Chūgi are sufficient, the dialogue <em>becomes</em> the encounter: blades drawn, circling — then sheathed. If not, Kenji fights in the same style Ren was trained in. The player fights their own moveset. The game detects prior dialogue choices that rattled Ren and translates them into Composure penalties.
+        <div class="combat-detail">Scales with: Meiyo (prevents ambush), Chūgi (Kenji's aggression inversely proportional to loyalty), Blood Toll (high kills = Kenji fights to kill; low kills = Kenji fights to stop).</div>
+      </div>
+
+      <div class="choice-box">
+        <strong>Defining Choice — Sumi's Evidence</strong>
+        The dossier could expose Nasu — but implicates villagers too. Release publicly (Gi + Makoto, weakens Jin), suppress the worst (Jin, weakens Makoto), or give to Masashi as leverage (weakens Meiyo, opens unique Act III negotiation). Each reshapes the final act's encounters and resolutions.
+      </div>
+    </div>
+
+    <!-- ACT III -->
+    <div class="beat" data-act="Act III">
+      <div class="beat-title">The Mountain Path — "What Remains"</div>
+      <p>The final act strips the game to essentials. Depending on choices, Ren is on the pass fleeing with Hana, pursuing Masashi, escorting Sumi, fighting alongside Kenji, or walking alone. Weather closes in. The path narrows.</p>
+      <p>Combat is austere and punishing. Wind affects stance stability, rain reduces visibility, cold degrades Composure recovery. The mountain does not care how skilled Ren has become. It tests endurance, adaptability, and the willingness to continue.</p>
+
+      <div class="combat-box">
+        <strong>Combat Highlight — The Final Duel</strong>
+        Masashi waits at the summit. Fog. Silence. The duel uses every mechanic the game has taught. Stance locks based on the opening dialogue. Composure is pushed to its limit. The Tension meter is replaced by <em>Resolve</em> — a meter that depletes not from external pressure but internal doubt. Every hesitation drops Resolve. Every wound triggers a memory flash — a face from the journey, a choice made. The fight asks: after everything, do you still believe? The answer determines whether Ren can finish at all.
+        <div class="combat-detail">Scales with: Full discipline profile. Masashi exploits Ren's strongest discipline (overcommitment) and tests his weakest (vulnerability). Blood Toll determines lethality: zero-kill Ren can achieve mutual yield; high-kill Ren faces a Masashi who fights to the death.</div>
+      </div>
+
+      <div class="choice-box">
+        <strong>Defining Choice — The Final Lesson</strong>
+        The sword. Mitsuhara's blade. Bury it (letting go), return it to Hana (restoration), carry it unwrapped (acceptance), or leave it standing at the summit (monument). If the phantom encounter triggered, the sword's fate carries the additional weight of what it took to survive. No correct answer. Each reflects a different understanding of Bushido's final teaching.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ENDINGS ══════════ -->
+<section>
+  <div class="container">
+    <h4>Emotional Resolutions</h4>
+    <h2><span class="jp">結末</span>The Endings</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">Four endings shaped by accumulated disciplines, Blood Toll, and key choices. Combat history influences each ending's texture: a Ren who killed no one arrives differently than one who left bodies along the road. The game does not judge. It witnesses — and remembers.</p>
+
+    <div class="branch-container">
+      <div class="branch">
+        <div class="branch-label">Path of Rectitude</div>
+        <h3>The Sword Returned</h3>
+        <p>Ren exposes the conspiracy. Nasu falls. The village is scarred. Hana receives the sword. She does not thank him. If Blood Toll is zero, the final shot lingers on Ren's unwounded hands. If high, the camera finds scars he cannot hide. Bushido's lesson: righteousness without compassion heals nothing.</p>
+      </div>
+      <div class="branch">
+        <div class="branch-label">Path of Compassion</div>
+        <h3>The Sword Buried</h3>
+        <p>Ren suppresses the worst truths. Nasu weakened but standing. The village endures. If Jin is Tempered, former enemies bow as he passes. If Blood Toll is high, the burial feels less like peace and more like hiding evidence. Bushido's lesson: mercy is not weakness, but it is never free.</p>
+      </div>
+      <div class="branch">
+        <div class="branch-label">Path of Pragmatism</div>
+        <h3>The Sword Carried</h3>
+        <p>Ren leverages truth as a bargaining tool. He survives. The sword stays wrapped. If the player bypassed combat via Jinbei's network, Ren settles into a merchant's life — comfortable, diminished. If the player fought aggressively, Ren becomes a new enforcer — effective and hollow. Bushido's lesson: survival is its own code, but it asks you to forget why you started.</p>
+      </div>
+      <div class="branch">
+        <div class="branch-label">Path of Solitude</div>
+        <h3>The Sword Left Standing</h3>
+        <p>Ren reaches the summit alone. Drives the sword into earth. If the phantom encounter occurred, the sword stands as a grave marker for the man he was. If Blood Toll is zero, a waymarker for travelers — a kindness from a man no one will remember. Bushido's lesson: some questions have no answers, only the honesty to keep asking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ THEMES ══════════ -->
+<section>
+  <div class="container">
+    <h4>Thematic Architecture</h4>
+    <h2><span class="jp">主題</span>What the Game Is About</h2>
+    <div class="section-rule"></div>
+
+    <p class="lead">At its core, <em>The Ash Path</em> asks: <strong>Can a moral code survive the failure of the institutions that created it — and can a man survive the violence required to answer that question?</strong></p>
+
+    <h3>Duty vs. Conscience</h3>
+    <p>Ren obeyed the law and a good man died. Masashi obeys a corrupt lord and sleeps soundly. Kenji abandoned his principles and saved his family. The combat system embodies this: duty demands Ren fight; conscience asks how, and at what cost.</p>
+
+    <h3>Violence vs. Restraint</h3>
+    <p>The combat system is the game's most direct expression of its themes. Every fight is a moral argument. Every kill is a statement. The Blood Toll ensures violence is never abstract — it accumulates, shapes perception, and determines whether Ren's story is redemption or descent.</p>
+
+    <h3>Growth vs. Compromise</h3>
+    <p>The discipline system ensures every form of growth involves sacrifice. Tempered Courage may cost Benevolence. Tempered Honor may cost survival. The player cannot master everything — they choose what kind of man Ren becomes, knowing every strength creates a vulnerability. Bushido's deepest teaching: the code is not rules to be perfected but tensions to be navigated.</p>
+
+    <h3>Bushido's Final Lesson</h3>
+    <p>Any moral code, if it is real, must survive contact with the worst the world offers. It must survive violence, loss, and the temptation to abandon principle when principle becomes expensive. The code that cannot bend will break. The code that bends too far will dissolve. The path between is narrow, uncertain, and walked with a sword that is both burden and compass.</p>
+
+    <blockquote>
+      "The code is not a shield. It is not a sword. It is the hand that decides which to reach for — and the voice that asks, afterward, whether you chose well."
+      <cite>The Ash Path — Design Thesis</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="footer">
+  <div class="footer-kanji">灰の道</div>
+  <p>The Ash Path — Game Narrative Concept Pitch v2</p>
+  <p style="margin-top: 0.5rem; opacity: 0.5;">A story about what it costs to draw the sword — and what it costs not to.</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('section').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
